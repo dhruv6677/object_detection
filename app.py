@@ -1,12 +1,13 @@
+from signLanguage.utils.main_utils import decodeImage, encodeImageIntoBase64
+from signLanguage.exception import SignException
+from flask import Flask, request, jsonify, render_template, Response
 import sys
 import os
 import cv2
 import torch
 import numpy as np
 import pathlib
-from flask import Flask, request, jsonify, render_template, Response
-from signLanguage.exception import SignException
-from signLanguage.utils.main_utils import decodeImage, encodeImageIntoBase64
+pathlib.WindowsPath = pathlib.PosixPath
 
 app = Flask(__name__)
 
