@@ -15,7 +15,7 @@ MODEL_PATH = "models/best.pt"
 pathlib.PosixPath = pathlib.WindowsPath  # fix Linux->Windows path issue
 
 model = torch.hub.load('yolov5', 'custom', path=MODEL_PATH, source='local')
-model.conf = 0.25  # confidence threshold
+model.conf = 0.15  # confidence threshold
 
 # ─────────────────────────────────────────────
 # HOME ROUTE
@@ -100,7 +100,8 @@ def generate_frames():
         )
 
     cap.release()
-    
+
+
 @app.route("/live")
 def live():
     return render_template("live.html")
@@ -131,5 +132,8 @@ def train():
 # ─────────────────────────────────────────────
 # RUN
 # ─────────────────────────────────────────────
+# if __name__ == "__main__":
+#     app.run(host="0.0.0.0", port=8080, debug=True)
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8080, debug=True)
+    port = int(os.environ.get("PORT", 8000))
+    app.run(host='0.0.0.0', port=port, debug=False)

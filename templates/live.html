@@ -3,40 +3,204 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Live Sign Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Bricolage Grotesque"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+                        body: ['"IBM Plex Sans"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        mist: 'var(--bg)',
+                        card: 'var(--surface)',
+                        ink: 'var(--ink)',
+                        muted: 'var(--muted)',
+                        line: 'var(--line)',
+                        cobalt: 'var(--accent)',
+                        'cobalt-ink': 'var(--accent-ink)',
+                        marigold: '#ffb703',
+                        alert: 'var(--danger)',
+                    },
+                },
+            },
+        };
+    </script>
     <style>
-        body {
-            font-family: Arial;
-            text-align: center;
-            background: #1a1a2e;
-            color: white;
-            padding: 30px;
+        :root {
+            --bg: #eef1f7;
+            --surface: #ffffff;
+            --ink: #14213d;
+            --muted: #5d6a85;
+            --line: #d5dbe8;
+            --accent: #2f4bff;
+            --accent-ink: #ffffff;
+            --danger: #b3261e;
         }
 
-        h1 {
-            color: #e94560;
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f1424;
+                --surface: #182038;
+                --ink: #eef1fb;
+                --muted: #9aa6c4;
+                --line: #2a3556;
+                --accent: #7b8cff;
+                --accent-ink: #0f1424;
+                --danger: #ff8a80;
+            }
         }
 
-        img {
-            border-radius: 12px;
-            max-width: 700px;
-            width: 100%;
-            border: 3px solid #e94560;
+        html {
+            color-scheme: light dark;
         }
 
-        a {
-            color: #e94560;
-            font-size: 18px;
+        @keyframes pulse-dot {
+            50% {
+                opacity: .35;
+            }
+        }
+
+        .live-dot {
+            animation: pulse-dot 1.6s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .live-dot {
+                animation: none;
+            }
         }
     </style>
 </head>
 
-<body>
-    <h1>📷 Live Sign Language Detection</h1>
-    <p><a href="/">← Back to Image Prediction</a></p>
-    <br>
-    <img src="/video_feed">
-    <p>Show your hand sign in front of the webcam!</p>
+<body class="min-h-screen bg-mist font-body text-base leading-relaxed text-ink">
+    <div class="mx-auto max-w-5xl px-5 pb-14 pt-8">
+
+        <header class="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="max-w-[14ch] font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl">
+                    Sign detection, live
+                </h1>
+                <p class="mt-2.5 max-w-[46ch] text-muted">
+                    Hold a hand sign up to your webcam. The model names it on the video as you move.
+                </p>
+            </div>
+            <nav aria-label="Detection mode" class="inline-flex rounded-full border border-line bg-card p-1">
+                <a href="/"
+                    class="rounded-full px-[18px] py-2 font-medium text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-cobalt">Upload
+                    image</a>
+                <a href="/live" aria-current="page"
+                    class="rounded-full bg-cobalt px-[18px] py-2 font-medium text-cobalt-ink">Live webcam</a>
+            </nav>
+        </header>
+
+        <main class="grid gap-5 lg:grid-cols-[1fr_300px]">
+
+            <section class="flex flex-col gap-4 rounded-[20px] border border-line bg-card p-5" aria-labelledby="feed-h">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 id="feed-h" class="font-display text-lg font-bold">Camera feed</h2>
+                    <span id="status" class="inline-flex items-center gap-2 text-sm text-muted" role="status">
+                        <span id="statusDot" class="live-dot h-2.5 w-2.5 rounded-full bg-marigold"></span>
+                        <span id="statusText">Connecting…</span>
+                    </span>
+                </div>
+
+                <div class="relative grid aspect-video place-items-center overflow-hidden rounded-[14px] bg-mist">
+                    <img id="feed" alt="Live webcam feed with detected signs outlined"
+                        class="h-full w-full object-contain" hidden>
+                    <p id="placeholder" class="max-w-[32ch] p-6 text-center text-muted">Starting the camera…</p>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <button id="toggleBtn" type="button"
+                        class="rounded-xl bg-cobalt px-5 py-3 font-medium text-cobalt-ink transition hover:-translate-y-px focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none">
+                        Stop camera
+                    </button>
+                    <a href="/"
+                        class="rounded-xl border border-line px-5 py-3 font-medium hover:border-cobalt focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-cobalt">
+                        Try a photo instead
+                    </a>
+                </div>
+            </section>
+
+            <aside class="rounded-[20px] border border-line bg-card p-5" aria-labelledby="tips-h">
+                <h2 id="tips-h" class="font-display text-lg font-bold">For better results</h2>
+                <ul class="mt-3 space-y-3 text-[0.95rem] text-muted">
+                    <li>Keep your whole hand inside the frame.</li>
+                    <li>Face a window or lamp so your hand is well lit.</li>
+                    <li>Use a plain background behind your hand.</li>
+                    <li>Hold each sign steady for a second before changing.</li>
+                </ul>
+            </aside>
+
+        </main>
+    </div>
+
+    <script>
+        const feed = document.getElementById('feed');
+        const placeholder = document.getElementById('placeholder');
+        const statusText = document.getElementById('statusText');
+        const statusDot = document.getElementById('statusDot');
+        const toggleBtn = document.getElementById('toggleBtn');
+        let running = false;
+
+        function setStatus(text, color, pulse) {
+            statusText.textContent = text;
+            statusDot.className = 'h-2.5 w-2.5 rounded-full ' + color + (pulse ? ' live-dot' : '');
+        }
+
+        function start() {
+            running = true;
+            feed.hidden = true;
+            placeholder.hidden = false;
+            placeholder.textContent = 'Starting the camera…';
+            placeholder.classList.remove('text-alert');
+            setStatus('Connecting…', 'bg-marigold', true);
+            toggleBtn.textContent = 'Stop camera';
+            feed.src = '/video_feed?t=' + Date.now(); // cache-buster so the stream restarts
+        }
+
+        function stop() {
+            running = false;
+            feed.removeAttribute('src');
+            feed.hidden = true;
+            placeholder.hidden = false;
+            placeholder.textContent = 'The camera is off. Select Start camera to turn it back on.';
+            setStatus('Camera off', 'bg-muted', false);
+            toggleBtn.textContent = 'Start camera';
+        }
+
+        feed.addEventListener('load', () => {
+            if (!running) return;
+            feed.hidden = false;
+            placeholder.hidden = true;
+            setStatus('Live', 'bg-green-500', true);
+        });
+
+        feed.addEventListener('error', () => {
+            if (!running) return;
+            feed.hidden = true;
+            placeholder.hidden = false;
+            placeholder.textContent = 'Could not reach the camera. Check that no other app is using it and that the server is running, then select Start camera.';
+            placeholder.classList.add('text-alert');
+            setStatus('Disconnected', 'bg-alert', false);
+            running = false;
+            toggleBtn.textContent = 'Start camera';
+        });
+
+        toggleBtn.addEventListener('click', () => (running ? stop() : start()));
+
+        start();
+    </script>
 </body>
 
 </html>

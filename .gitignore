@@ -208,12 +208,21 @@ __marimo__/
 
 
 
+# notebook/
+# models/
+# yolov5/
+# input.jpg
+# output.jpg
+# Sign_language_data.zip
+# artifacts/
+# *.zip
+# *.pt
 notebook/
-models/
-yolov5/
 input.jpg
 output.jpg
 Sign_language_data.zip
 artifacts/
 *.zip
-*.pt
+yolov5/runs/
+__pycache__/
+*.pyc

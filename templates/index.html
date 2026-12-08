@@ -3,104 +3,456 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sign Language Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap"
+        rel="stylesheet">
     <style>
+        :root {
+            --bg: #eef1f7;
+            --surface: #ffffff;
+            --ink: #14213d;
+            --muted: #5d6a85;
+            --line: #d5dbe8;
+            --accent: #2f4bff;
+            --accent-ink: #ffffff;
+            --mark: #ffb703;
+            --danger: #b3261e;
+            --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+            --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f1424;
+                --surface: #182038;
+                --ink: #eef1fb;
+                --muted: #9aa6c4;
+                --line: #2a3556;
+                --accent: #7b8cff;
+                --accent-ink: #0f1424;
+                --danger: #ff8a80;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            color-scheme: light dark;
+        }
+
         body {
-            font-family: Arial;
-            text-align: center;
-            background: #1a1a2e;
-            color: white;
-            padding: 30px;
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 16px/1.55 var(--body);
+        }
+
+        .wrap {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 32px 20px 56px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 28px;
         }
 
         h1 {
-            color: #e94560;
+            margin: 0;
+            font: 700 clamp(2rem, 5vw, 3.4rem)/1.02 var(--display);
+            letter-spacing: -0.02em;
+            max-width: 14ch;
+        }
+
+        .sub {
+            margin: 10px 0 0;
+            color: var(--muted);
+            max-width: 46ch;
+        }
+
+        nav {
+            display: inline-flex;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 4px;
+        }
+
+        nav a {
+            padding: 8px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        nav a[aria-current="page"] {
+            background: var(--accent);
+            color: var(--accent-ink);
+        }
+
+        nav a:not([aria-current]):hover {
+            color: var(--ink);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 760px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 420px;
+        }
+
+        .panel h2 {
+            margin: 0;
+            font: 700 1.1rem/1.2 var(--display);
+        }
+
+        .drop {
+            flex: 1;
+            position: relative;
+            display: grid;
+            place-items: center;
+            border: 2px dashed var(--line);
+            border-radius: 14px;
+            text-align: center;
+            padding: 24px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: border-color .15s, background .15s;
+        }
+
+        .drop:hover,
+        .drop.over {
+            border-color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 6%, transparent);
+        }
+
+        .drop:focus-within {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .drop input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .drop .big {
+            font: 700 1.5rem/1.2 var(--display);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .drop .small {
+            color: var(--muted);
+            font-size: .95rem;
+        }
+
+        .drop img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: var(--surface);
+        }
+
+        .drop img[hidden] {
+            display: none;
         }
 
         .btn {
-            background: #e94560;
-            color: white;
-            padding: 10px 25px;
-            border: none;
-            border-radius: 8px;
+            font: 500 1rem var(--body);
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: 0;
+            border-radius: 12px;
+            padding: 13px 20px;
             cursor: pointer;
-            font-size: 16px;
-            margin: 10px;
+            transition: transform .1s, opacity .15s;
         }
 
-        .btn:hover {
-            background: #c73652;
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
         }
 
-        #result-img {
-            max-width: 600px;
-            margin-top: 20px;
-            border-radius: 10px;
+        .btn:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 2px;
         }
 
-        #detections {
-            margin-top: 15px;
-            font-size: 18px;
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
         }
 
-        input[type=file] {
-            margin: 20px;
-            padding: 10px;
+        .stage {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--bg);
+            overflow: hidden;
+            min-height: 260px;
         }
 
-        a {
-            color: #e94560;
-            font-size: 18px;
+        .stage img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .stage .empty {
+            color: var(--muted);
+            padding: 24px;
+            text-align: center;
+            max-width: 30ch;
+        }
+
+        .spinner {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 4px solid var(--line);
+            border-top-color: var(--accent);
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .spinner {
+                animation-duration: 2.5s;
+            }
+
+            .btn {
+                transition: none;
+            }
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .label {
+            font: 700 1.6rem/1 var(--display);
+            min-width: 2ch;
+        }
+
+        .bar {
+            height: 10px;
+            background: var(--bg);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .bar span {
+            display: block;
+            height: 100%;
+            background: var(--mark);
+            border-radius: 99px;
+        }
+
+        .pct {
+            font-variant-numeric: tabular-nums;
+            color: var(--muted);
+        }
+
+        .msg {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .msg.error {
+            color: var(--danger);
         }
     </style>
 </head>
 
 <body>
-    <h1>🤟 Sign Language Detection</h1>
-    <p><a href="/live">📷 Go to Live Webcam Detection →</a></p>
-    <hr>
-    <h2>Upload Image for Prediction</h2>
-    <input type="file" id="imageInput" accept="image/*">
-    <br>
-    <button class="btn" onclick="predict()">Detect Sign</button>
-    <div id="detections"></div>
-    <br>
-    <img id="result-img" src="" style="display:none;">
+    <div class="wrap">
+        <header>
+            <div>
+                <h1>Read a hand sign from a photo</h1>
+                <p class="sub">Upload a picture of a hand sign and the model will name it and show how confident it is.
+                </p>
+            </div>
+            <nav aria-label="Detection mode">
+                <a href="/" aria-current="page">Upload image</a>
+                <a href="/live">Live webcam</a>
+            </nav>
+        </header>
+
+        <main class="grid">
+            <section class="panel" aria-labelledby="in-h">
+                <h2 id="in-h">Your image</h2>
+                <label class="drop" id="drop">
+                    <input type="file" id="imageInput" accept="image/*">
+                    <img id="preview" alt="Selected image preview" hidden>
+                    <span id="dropText">
+                        <span class="big">Drop an image here</span>
+                        <span class="small">or click to choose a file</span>
+                    </span>
+                </label>
+                <button class="btn" id="detectBtn" disabled>Detect sign</button>
+            </section>
+
+            <section class="panel" aria-labelledby="out-h">
+                <h2 id="out-h">Result</h2>
+                <div class="stage" id="stage" aria-live="polite">
+                    <p class="empty">Your annotated image will show up here.</p>
+                </div>
+                <div class="results" id="detections"></div>
+            </section>
+        </main>
+    </div>
 
     <script>
-        async function predict() {
-            const file = document.getElementById('imageInput').files[0];
-            if (!file) { alert('Please select an image!'); return; }
+        const input = document.getElementById('imageInput');
+        const drop = document.getElementById('drop');
+        const preview = document.getElementById('preview');
+        const dropText = document.getElementById('dropText');
+        const btn = document.getElementById('detectBtn');
+        const stage = document.getElementById('stage');
+        const detections = document.getElementById('detections');
 
-            const reader = new FileReader();
-            reader.onload = async function (e) {
-                const base64 = e.target.result.split(',')[1];
+        function setFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            preview.src = URL.createObjectURL(file);
+            preview.hidden = false;
+            dropText.hidden = true;
+            btn.disabled = false;
+        }
 
-                const response = await fetch('/predict', {
+        input.addEventListener('change', () => setFile(input.files[0]));
+        ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+        ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+        drop.addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+
+        function showMessage(text, isError) {
+            detections.innerHTML = '';
+            const p = document.createElement('p');
+            p.className = 'msg' + (isError ? ' error' : '');
+            p.textContent = text;
+            detections.appendChild(p);
+        }
+
+        function readAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(r.result.split(',')[1]);
+                r.onerror = () => reject(new Error('Could not read the file.'));
+                r.readAsDataURL(file);
+            });
+        }
+
+        btn.addEventListener('click', async () => {
+            const file = input.files[0];
+            if (!file) return;
+
+            btn.disabled = true;
+            btn.textContent = 'Detecting…';
+            detections.innerHTML = '';
+            stage.innerHTML = '<div class="spinner" role="status" aria-label="Detecting"></div>';
+
+            try {
+                const image = await readAsBase64(file);
+                const res = await fetch('/predict', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image: base64 })
+                    body: JSON.stringify({ image })
                 });
+                if (!res.ok) throw new Error('The server returned an error (' + res.status + ').');
+                const data = await res.json();
 
-                const data = await response.json();
-
-                // Show result image
-                const img = document.getElementById('result-img');
+                stage.innerHTML = '';
+                const img = document.createElement('img');
+                img.alt = 'Image with detected signs outlined';
                 img.src = 'data:image/jpeg;base64,' + data.image;
-                img.style.display = 'block';
+                stage.appendChild(img);
 
-                // Show detections
-                const det = document.getElementById('detections');
-                if (data.detections.length === 0) {
-                    det.innerHTML = '❌ No sign detected';
+                detections.innerHTML = '';
+                if (!data.detections.length) {
+                    showMessage('No sign found. Try a clearer photo with the hand fully in frame.');
                 } else {
-                    det.innerHTML = data.detections.map(d =>
-                        `✅ <b>${d.label}</b> (${(d.confidence * 100).toFixed(1)}%)`
-                    ).join('<br>');
+                    data.detections.forEach(d => {
+                        const pct = (d.confidence * 100).toFixed(1);
+                        const row = document.createElement('div');
+                        row.className = 'row';
+
+                        const label = document.createElement('span');
+                        label.className = 'label';
+                        label.textContent = d.label;
+
+                        const bar = document.createElement('div');
+                        bar.className = 'bar';
+                        const fill = document.createElement('span');
+                        fill.style.width = pct + '%';
+                        bar.appendChild(fill);
+
+                        const val = document.createElement('span');
+                        val.className = 'pct';
+                        val.textContent = pct + '%';
+
+                        row.append(label, bar, val);
+                        detections.appendChild(row);
+                    });
                 }
-            };
-            reader.readAsDataURL(file);
-        }
+            } catch (err) {
+                stage.innerHTML = '<p class="empty">Nothing to show yet.</p>';
+                showMessage(err.message + ' Check that the server is running and try again.', true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Detect sign';
+            }
+        });
     </script>
 </body>
 
